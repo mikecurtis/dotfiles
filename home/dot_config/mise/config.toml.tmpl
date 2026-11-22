@@ -25,7 +25,16 @@ yazi = "latest"
 yq = "latest"
 zoxide = "latest"
 {{- range $key, $val := .chezmoidata.userlocal.mise.tools }}
+{{-   if not (kindIs "map" $val) }}
 "{{$key}}" = {{$val | toToml}}
+{{-   end }}
+{{- end }}
+{{- range $key, $val := .chezmoidata.userlocal.mise.tools }}
+{{-   if kindIs "map" $val }}
+
+[tools."{{$key}}"]
+{{ $val | toToml | trim }}
+{{-   end }}
 {{- end }}
 
 
