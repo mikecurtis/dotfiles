@@ -1,4 +1,33 @@
-{{- range sortAlpha (concat .chezmoidata.brew.brews .chezmoidata.hostlocal.brew.brews) -}}brew {{ . | quote }}
-{{ end -}}
-{{- range sortAlpha (concat .chezmoidata.brew.casks .chezmoidata.hostlocal.brew.casks) -}}cask {{ . | quote }}
+{{- /*
+  An entry in brews or casks is a name, or a table with a name and Brewfile
+  options: { name = "some/tap/formula", trusted = true }. Options are written
+  in key order, which is the order `brew bundle dump` writes them, so a line
+  here matches the dump's line for the same package.
+*/ -}}
+{{- $kinds := dict
+      "brew" (concat .chezmoidata.brew.brews .chezmoidata.hostlocal.brew.brews)
+      "cask" (concat .chezmoidata.brew.casks .chezmoidata.hostlocal.brew.casks) -}}
+{{- $lines := list -}}
+{{- range $kind, $entries := $kinds -}}
+{{-   range $entry := $entries -}}
+{{-     if not (kindIs "map" $entry) -}}
+{{-       $lines = append $lines (printf "%s %s" $kind ($entry | quote)) -}}
+{{-     else -}}
+{{-       $line := printf "%s %s" $kind ($entry.name | quote) -}}
+{{-       range $opt, $val := omit $entry "name" -}}
+{{-         $text := toString $val -}}
+{{-         if kindIs "string" $val -}}
+{{-           $text = quote $val -}}
+{{-         else if kindIs "slice" $val -}}
+{{-           $items := list -}}
+{{-           range $val }}{{ $items = append $items (quote .) }}{{ end -}}
+{{-           $text = printf "[%s]" (join ", " $items) -}}
+{{-         end -}}
+{{-         $line = printf "%s, %s: %s" $line $opt $text -}}
+{{-       end -}}
+{{-       $lines = append $lines $line -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+{{- range sortAlpha $lines }}{{ . }}
 {{ end -}}
