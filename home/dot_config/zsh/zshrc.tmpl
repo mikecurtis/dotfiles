@@ -23,6 +23,8 @@ export BREWUSER="{{ template "brewuser.tmpl" . }}"
 export HOMEBREW_NO_AUTO_UPDATE=1
 {{- end }}
 
+setopt interactive_comments
+
 export PATH="${PATH}:${HOME}/.local/bin"
 export PATH="${PATH}:${HOME}/.local/bin/chezmoi"
 
