@@ -39,7 +39,7 @@ zoxide = "latest"
 
 
 [tasks.post-install]
-run = "nvim --headless '+Lazy! sync' +qa 2>&1 | grep -v 'HEAD is now at' || true"
+run = "nvim --headless '+Lazy! sync' \"+lua require('lazy').load({plugins={'nvim-treesitter'}}); require('nvim-treesitter').update():wait(300000)\" +qa 2>&1 | grep -v 'HEAD is now at' || true"
 
 
 [shell_alias]
